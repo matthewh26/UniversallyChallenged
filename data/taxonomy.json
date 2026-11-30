@@ -1,0 +1,9 @@
+{
+  "History": ["Ancient Rome", "The Tudors", "The Byzantine Empire", "The French Revolution", "Chinese Dynasties"],
+  "Geography": ["US States", "African Countries", "European Rivers", "World Capitals", "Mountain Ranges"],
+  "Science": ["Human Biology", "Particle Physics", "Organic Chemistry", "Astronomy", "Genetics"],
+  "Arts & Literature": ["Shakespeare", "Modernist Fiction", "Impressionism", "Greek Mythology"],
+  "Music": ["Classical Composers", "Jazz History", "Opera", "Music Theory"],
+  "Mathematics": ["Number Theory", "Calculus", "Combinatorics", "Graph Theory"],
+  "Politics & Philosophy": ["Political Ideologies", "Ancient Philosophy", "Ethics", "Economics"]
+}
