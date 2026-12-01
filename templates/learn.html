@@ -1,0 +1,512 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0f1117;
+    color: #e8e8e8;
+    font-family: 'Georgia', serif;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .page-header h1 {
+    font-size: 2.4rem;
+    font-weight: normal;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+  }
+  .page-header p {
+    margin-top: 8px;
+    color: #888;
+    font-size: 1rem;
+    font-style: italic;
+  }
+
+  /* ── Subject grid ── */
+  .subject-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .subject-card {
+    background: #1a1d27;
+    border: 1px solid #2a2d3a;
+    border-radius: 10px;
+    padding: 20px 24px;
+    transition: border-color 0.2s;
+  }
+  .subject-card:hover { border-color: #4a6fa5; }
+
+  .subject-title {
+    font-size: 1rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7aa2d4;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #2a2d3a;
+  }
+
+  .topic-list { list-style: none; }
+  .topic-list li { margin: 6px 0; }
+  .topic-list a {
+    color: #c8d4e8;
+    text-decoration: none;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .topic-list a::before {
+    content: '›';
+    color: #4a6fa5;
+    font-size: 1.1rem;
+  }
+  .topic-list a:hover {
+    background: #252836;
+    color: #ffffff;
+  }
+
+  /* ── Loading spinner ── */
+  #loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    gap: 20px;
+  }
+  .spinner {
+    width: 42px; height: 42px;
+    border: 3px solid #2a2d3a;
+    border-top-color: #4a6fa5;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading p { color: #888; font-style: italic; }
+
+  /* ── Article view ── */
+  #article { display: none; }
+
+  .article-header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #2a2d3a;
+  }
+  .article-header h2 {
+    font-size: 2rem;
+    font-weight: normal;
+    color: #ffffff;
+    margin-bottom: 12px;
+  }
+  .article-overview {
+    color: #aab8cc;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    font-style: italic;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid #2a2d3a;
+    color: #7aa2d4;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Georgia', serif;
+    font-size: 0.9rem;
+    margin-bottom: 32px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .back-btn:hover { border-color: #4a6fa5; color: #ffffff; }
+
+  .article-section { margin-bottom: 28px; }
+  .article-section h3 {
+    font-size: 1.1rem;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7aa2d4;
+    margin-bottom: 12px;
+  }
+  .article-section p {
+    color: #c8d4e8;
+    line-height: 1.8;
+    font-size: 0.98rem;
+  }
+
+  /* ── Fact / date / person cards ── */
+  .card-grid {
+    display: grid;
+    gap: 10px;
+  }
+  .info-card {
+    background: #1a1d27;
+    border: 1px solid #2a2d3a;
+    border-left: 3px solid #4a6fa5;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 0.93rem;
+    color: #c8d4e8;
+    line-height: 1.6;
+  }
+  .info-card strong { color: #ffffff; }
+
+  .fact-list { list-style: none; display: grid; gap: 8px; }
+  .fact-list li {
+    background: #1a1d27;
+    border: 1px solid #2a2d3a;
+    border-left: 3px solid #5a7a4a;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.93rem;
+    color: #c8d4e8;
+    line-height: 1.6;
+  }
+
+  .connections-list { list-style: none; display: grid; gap: 6px; }
+  .connections-list li {
+    color: #aab8cc;
+    font-size: 0.93rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .connections-list li::before { content: '↗'; color: #7aa2d4; flex-shrink: 0; }
+
+  /* ── Further reading ── */
+  .reading-list { list-style: none; display: grid; gap: 10px; }
+  .reading-list li {
+    background: #1a1d27;
+    border: 1px solid #2a2d3a;
+    border-radius: 6px;
+    padding: 12px 16px;
+  }
+  .reading-list a {
+    color: #7aa2d4;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .reading-list a:hover { color: #ffffff; text-decoration: underline; }
+  .reading-list .reading-links { display: flex; gap: 10px; margin-top: 6px; }
+  .reading-links a {
+    font-size: 0.8rem;
+    color: #4a6fa5;
+    font-weight: normal;
+    display: inline;
+  }
+  .reading-list .reading-desc {
+    color: #888;
+    font-size: 0.88rem;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* ── Archive panel ── */
+  .archive-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid #2a2d3a;
+    color: #7aa2d4;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Georgia', serif;
+    font-size: 0.9rem;
+    margin-top: 12px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .archive-toggle:hover { border-color: #4a6fa5; color: #ffffff; }
+
+  #archive-panel {
+    display: none;
+    margin-top: 32px;
+    background: #1a1d27;
+    border: 1px solid #2a2d3a;
+    border-radius: 10px;
+    padding: 24px;
+  }
+  #archive-panel h2 {
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7aa2d4;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #2a2d3a;
+  }
+  .archive-list { list-style: none; display: grid; gap: 8px; }
+  .archive-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0f1117;
+    border: 1px solid #2a2d3a;
+    border-radius: 6px;
+    padding: 10px 14px;
+  }
+  .archive-list .archive-info { font-size: 0.93rem; color: #c8d4e8; }
+  .archive-list .archive-parent { font-size: 0.8rem; color: #666; margin-top: 2px; }
+  .archive-list button {
+    background: none;
+    border: 1px solid #2a2d3a;
+    color: #7aa2d4;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .archive-list button:hover { border-color: #4a6fa5; color: #ffffff; }
+  #archive-empty { color: #666; font-style: italic; font-size: 0.93rem; }
+
+  /* ── Generate questions button ── */
+  .generate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #4a6fa5;
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Georgia', serif;
+    font-size: 1rem;
+    margin-top: 32px;
+    transition: background 0.2s;
+  }
+  .generate-btn:hover { background: #5a7fb5; }
+</style>
+
+<div class="page">
+
+  <!-- Topic browser -->
+  <div id="browser">
+    <div class="page-header">
+      <h1>&#9676; Learn</h1>
+      <p>Select a topic to generate a learning article</p>
+      <button class="generate-btn" style="margin-top: 20px;" onclick="loadRandom()">
+        &#9684; Random Topic
+      </button>
+    </div>
+
+    <div style="text-align:center; margin-bottom: 32px;">
+      <button class="archive-toggle" onclick="toggleArchive()">&#128196; Previously Read Articles</button>
+    </div>
+
+    <div id="archive-panel">
+      <h2>&#128196; Article Archive</h2>
+      <p id="archive-empty" style="display:none">No articles generated yet.</p>
+      <ul class="archive-list" id="archive-list"></ul>
+    </div>
+
+    <div class="subject-grid">
+      {% for subject, topics in taxonomy.items() %}
+      <div class="subject-card">
+        <div class="subject-title">{{ subject }}</div>
+        <ul class="topic-list">
+          {% for topic in topics %}
+          <li>
+            <a href="#" onclick="loadArticle('{{ topic }}', '{{ subject }}'); return false;">
+              {{ topic }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <p id="loading-text">Generating article…</p>
+  </div>
+
+  <!-- Article view -->
+  <div id="article">
+    <button class="back-btn" onclick="showBrowser()">← Back to topics</button>
+    <div id="article-content"></div>
+    <button class="generate-btn" onclick="alert('Question generation coming in Phase 3!')">
+      &#9998; Generate questions on this topic
+    </button>
+  </div>
+
+</div>
+
+<script>
+  function showBrowser() {
+    document.getElementById('browser').style.display = 'block';
+    document.getElementById('article').style.display  = 'none';
+    document.getElementById('loading').style.display  = 'none';
+  }
+
+  let archiveVisible = false;
+  async function toggleArchive() {
+    archiveVisible = !archiveVisible;
+    const panel = document.getElementById('archive-panel');
+    panel.style.display = archiveVisible ? 'block' : 'none';
+    if (archiveVisible) await loadArchive();
+  }
+
+  async function loadArchive() {
+    const res  = await fetch('/api/archive');
+    const data = await res.json();
+    const list  = document.getElementById('archive-list');
+    const empty = document.getElementById('archive-empty');
+    list.innerHTML = '';
+    if (data.length === 0) {
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    for (const item of data) {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div>
+          <div class="archive-info">${item.title}</div>
+          <div class="archive-parent">${item.parent_topic}</div>
+        </div>
+        <button onclick="loadArchivedArticle(${item.id})">Read again</button>`;
+      list.appendChild(li);
+    }
+  }
+
+  async function loadArchivedArticle(id) {
+    document.getElementById('browser').style.display    = 'none';
+    document.getElementById('article').style.display    = 'none';
+    document.getElementById('loading').style.display    = 'flex';
+    document.getElementById('loading-text').textContent = 'Loading article…';
+    const res  = await fetch(`/api/article/${id}`);
+    const data = await res.json();
+    renderArticle(data);
+  }
+
+  const taxonomy = {{ taxonomy | tojson }};
+
+  function loadRandom() {
+    const subjects = Object.keys(taxonomy);
+    const subject  = subjects[Math.floor(Math.random() * subjects.length)];
+    const topics   = taxonomy[subject];
+    const topic    = topics[Math.floor(Math.random() * topics.length)];
+    loadArticle(topic, subject);
+  }
+
+  async function loadArticle(topic, subject) {
+    document.getElementById('browser').style.display      = 'none';
+    document.getElementById('article').style.display      = 'none';
+    document.getElementById('loading').style.display      = 'flex';
+    document.getElementById('loading-text').textContent   = `Generating article on "${topic}"…`;
+
+    try {
+      const res  = await fetch(`/api/article?topic=${encodeURIComponent(topic)}&subject=${encodeURIComponent(subject)}`, { method: 'POST' });
+      const data = await res.json();
+      renderArticle(data);
+    } catch (e) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('browser').style.display = 'block';
+      alert('Something went wrong generating the article. Please try again.');
+    }
+  }
+
+  function renderArticle(d) {
+    let html = `
+      <div class="article-header">
+        <h2>${d.topic}</h2>
+        <p class="article-overview">${d.overview}</p>
+      </div>`;
+
+    for (const s of d.sections) {
+      html += `<div class="article-section"><h3>${s.title}</h3><p>${s.content}</p></div>`;
+    }
+
+    if (d.key_facts?.length) {
+      html += `<div class="article-section"><h3>Key Facts</h3>
+        <ul class="fact-list">${d.key_facts.map(f => `<li>${f}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    if (d.key_people?.length) {
+      html += `<div class="article-section"><h3>Key People</h3>
+        <div class="card-grid">${d.key_people.map(p =>
+          `<div class="info-card"><strong>${p.name}</strong> — ${p.significance}</div>`
+        ).join('')}</div>
+      </div>`;
+    }
+
+    if (d.key_dates?.length) {
+      html += `<div class="article-section"><h3>Key Dates</h3>
+        <div class="card-grid">${d.key_dates.map(d =>
+          `<div class="info-card"><strong>${d.date}</strong> — ${d.event}</div>`
+        ).join('')}</div>
+      </div>`;
+    }
+
+    if (d.terminology?.length) {
+      html += `<div class="article-section"><h3>Terminology</h3>
+        <div class="card-grid">${d.terminology.map(t =>
+          `<div class="info-card"><strong>${t.term}</strong> — ${t.definition}</div>`
+        ).join('')}</div>
+      </div>`;
+    }
+
+    if (d.connections?.length) {
+      html += `<div class="article-section"><h3>Connections</h3>
+        <ul class="connections-list">${d.connections.map(c => `<li>${c}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    if (d.further_reading?.length) {
+      const items = d.further_reading.map(r => {
+        const googleQuery = encodeURIComponent(r.title);
+        return `<li>
+          <a href="https://www.google.com/search?q=${googleQuery}" target="_blank">${r.title}</a>
+          <p class="reading-desc">${r.description}</p>
+          <div class="reading-links">
+            <a href="https://www.google.com/search?q=${googleQuery}" target="_blank">↗ Search Google</a>
+          </div>
+        </li>`;
+      }).join('');
+      html += `<div class="article-section"><h3>Further Reading</h3>
+        <ul class="reading-list">${items}</ul>
+      </div>`;
+    }
+
+    document.getElementById('article-content').innerHTML = html;
+    document.getElementById('loading').style.display     = 'none';
+    document.getElementById('article').style.display     = 'block';
+    window.scrollTo(0, 0);
+  }
+</script>
+
+{% endblock %}

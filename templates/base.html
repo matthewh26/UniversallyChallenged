@@ -2,16 +2,46 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>University Challenge Trainer</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: #0f1117;
+            color: #e8e8e8;
+            font-family: 'Georgia', serif;
+        }
+
+        nav {
+            background: #1a1d2e;
+            border-bottom: 1px solid #2a2d3e;
+            padding: 16px 32px;
+            display: flex;
+            gap: 32px;
+        }
+
+        nav a {
+            color: #a0a8c0;
+            text-decoration: none;
+            font-family: Arial, sans-serif;
+            font-size: 0.95rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        nav a:hover {
+            color: #ffffff;
+        }
+    </style>
 </head>
 <body>
     <nav>
-        <a href="/learn">Learn</a> |
-        <a href="/practice">Practice</a> |
-        <a href="/challenge">Challenge</a> |
+        <a href="/learn">Learn</a>
+        <a href="/practice">Practice</a>
+        <a href="/challenge">Challenge</a>
         <a href="/profile">Profile</a>
     </nav>
-    <hr>
     {% block content %}{% endblock %}
 </body>
 </html>

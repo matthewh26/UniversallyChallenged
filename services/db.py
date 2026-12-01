@@ -40,7 +40,7 @@ def init_db():
 
             CREATE TABLE IF NOT EXISTS generated_content (
                 id         INTEGER PRIMARY KEY AUTOINCREMENT,
-                topic      TEXT UNIQUE,
+                topic      TEXT,
                 article    TEXT,       -- stored as JSON string
                 questions  TEXT,       -- stored as JSON string
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
